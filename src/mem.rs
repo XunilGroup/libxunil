@@ -1,4 +1,4 @@
-use core::{ffi::c_int, mem, ptr::null_mut, usize};
+use core::{ffi::c_int, mem, ptr::null_mut};
 
 use crate::{
     heap::{ALLOCATOR, LinkedNode},

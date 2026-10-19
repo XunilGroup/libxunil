@@ -1,6 +1,5 @@
 #![no_std]
-#![feature(allocator_api)]
-#![feature(c_variadic)]
+#![allow(suspicious_runtime_symbol_definitions)]
 
 extern crate alloc;
 
@@ -8,7 +7,6 @@ use core::{
     ffi::VaList,
     fmt::{self, Error, Result, Write},
     ptr::{addr_of_mut, null, null_mut},
-    usize,
 };
 
 use crate::{
