@@ -20,6 +20,3 @@ spin = "0.10.0"
 
 [profile.dev]
 panic = "abort"
-
-[profile.test]
-panic = "abort"
