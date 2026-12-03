@@ -1,4 +1,4 @@
-use crate::syscall::{CLOCK_GETTIME, SLEEP, syscall0, syscall1};
+use crate::syscall::{XUNIL_CLOCK_GETTIME, XUNIL_SLEEP, syscall0, syscall1};
 
 #[repr(C)]
 pub struct Timeval {
@@ -16,7 +16,7 @@ pub const TICKS_PER_SECOND: u64 = 1000;
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn sleep_ms(ms: i32) -> i32 {
-    unsafe { syscall1(SLEEP, ms as isize) };
+    unsafe { syscall1(XUNIL_SLEEP, ms as isize) };
     0
 }
 
@@ -24,7 +24,7 @@ pub unsafe extern "C" fn sleep_ms(ms: i32) -> i32 {
 pub unsafe extern "C" fn gettimeofday(tv: *mut Timeval, _tz: *mut Timezone) -> i32 {
     unsafe {
         if !tv.is_null() {
-            let ticks = syscall0(CLOCK_GETTIME) as u64;
+            let ticks = syscall0(XUNIL_CLOCK_GETTIME) as u64;
 
             let seconds = ticks / TICKS_PER_SECOND;
             let microseconds = (ticks % TICKS_PER_SECOND) * (1_000_000 / TICKS_PER_SECOND);

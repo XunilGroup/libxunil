@@ -12,7 +12,7 @@ use core::{
 use crate::{
     heap::init_heap,
     mem::{malloc, memcpy},
-    syscall::{EXIT, GETPID, KILL, WRITE, syscall0, syscall1, syscall3},
+    syscall::{XUNIL_EXIT, XUNIL_GETPID, XUNIL_KILL, XUNIL_WRITE, syscall0, syscall1, syscall3},
 };
 
 pub mod graphics;
@@ -76,12 +76,12 @@ static mut TOUPPER_TABLE_PTR: *const i32 = core::ptr::null();
 
 #[unsafe(no_mangle)]
 pub extern "C" fn write(fd: i32, buf: *const u8, count: usize) -> isize {
-    unsafe { syscall3(WRITE, fd as isize, buf as isize, count as isize) }
+    unsafe { syscall3(XUNIL_WRITE, fd as isize, buf as isize, count as isize) }
 }
 
 #[unsafe(no_mangle)]
 pub extern "C" fn exit(code: i32) -> ! {
-    unsafe { syscall3(EXIT, code as isize, 0, 0) };
+    unsafe { syscall3(XUNIL_EXIT, code as isize, 0, 0) };
     loop {
         unsafe { core::arch::asm!("nop") };
     }
@@ -670,7 +670,7 @@ pub extern "C" fn system(cmd: *const u8) -> i32 {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn getpid() -> isize {
-    unsafe { syscall0(GETPID) }
+    unsafe { syscall0(XUNIL_GETPID) }
 }
 
 #[unsafe(no_mangle)]
@@ -696,7 +696,7 @@ pub unsafe extern "C" fn sscanf(str: *mut u8, fmt: *const u8, args: ...) -> i32 
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kill(pid: isize) -> isize {
-    unsafe { syscall1(KILL, pid) }
+    unsafe { syscall1(XUNIL_KILL, pid) }
 }
 
 #[unsafe(no_mangle)]

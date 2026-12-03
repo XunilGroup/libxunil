@@ -1,6 +1,6 @@
 use alloc::{ffi::CString, string::String};
 
-use crate::syscall::{SHM_OPEN, syscall2};
+use crate::syscall::{XUNIL_SHM_OPEN, syscall2};
 
 pub const USER_SHM_BASE: u64 = 0x0000_4000_0000_0000;
 pub const SHM_SLOT_SIZE: u64 = 64 * 1024 * 1024;
@@ -11,7 +11,7 @@ pub extern "C" fn shm_open(name_ptr: *const u8, size: u64) -> isize {
         return -1;
     }
 
-    return unsafe { syscall2(SHM_OPEN, name_ptr as isize, size as isize) };
+    return unsafe { syscall2(XUNIL_SHM_OPEN, name_ptr as isize, size as isize) };
 }
 
 pub fn shm_open_rust(name: String, size: u64) -> isize {

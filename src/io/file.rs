@@ -1,6 +1,9 @@
 use core::ptr::null_mut;
 
-use crate::syscall::{CLOSE, LSEEK, OPEN, READ, WRITE, syscall1, syscall2, syscall3, syscall4};
+use crate::syscall::{
+    XUNIL_CLOSE, XUNIL_GETDENTS64, XUNIL_LSEEK, XUNIL_OPEN, XUNIL_READ, XUNIL_WRITE, syscall1,
+    syscall2, syscall3, syscall4,
+};
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12,6 +15,13 @@ impl FILE {
     pub const fn zeroed() -> FILE {
         FILE { fd: -1 }
     }
+}
+
+#[repr(C)]
+#[derive(Debug)]
+pub struct DirEntry {
+    pub name_len: u8,
+    pub name: [u8; 255],
 }
 
 pub type Fd = i64;
@@ -42,7 +52,7 @@ pub extern "C" fn fopen(path: *const i8, mode: *const i8) -> *mut FILE {
         return null_mut();
     }
 
-    let fd = unsafe { syscall2(OPEN, path as isize, mode as isize) };
+    let fd = unsafe { syscall2(XUNIL_OPEN, path as isize, mode as isize) };
     if fd < 0 {
         return null_mut();
     }
@@ -60,7 +70,7 @@ pub extern "C" fn fclose(file_ptr: *mut FILE) -> i32 {
         return -1;
     }
 
-    return unsafe { syscall1(CLOSE, (*file_ptr).fd as isize) } as i32;
+    return unsafe { syscall1(XUNIL_CLOSE, (*file_ptr).fd as isize) } as i32;
 }
 
 #[unsafe(no_mangle)]
@@ -81,7 +91,7 @@ pub extern "C" fn fread(ptr: *mut u8, size: usize, nmemb: usize, fp: *mut FILE) 
 
     let ret = unsafe {
         syscall4(
-            READ,
+            XUNIL_READ,
             ptr as isize,
             size as isize,
             nmemb as isize,
@@ -100,7 +110,7 @@ pub extern "C" fn fseek(stream: *mut FILE, offset: i64, whence: i32) -> i32 {
 
     return unsafe {
         syscall3(
-            LSEEK,
+            XUNIL_LSEEK,
             (*stream).fd as isize,
             offset as isize,
             whence as isize,
@@ -115,7 +125,7 @@ pub extern "C" fn fwrite(ptr: *mut u8, size: usize, count: usize, fp: *mut FILE)
     }
     return unsafe {
         syscall4(
-            WRITE,
+            XUNIL_WRITE,
             ptr as isize,
             size as isize,
             count as isize,
@@ -129,8 +139,19 @@ pub extern "C" fn ftell(stream: *mut FILE) -> i64 {
     if stream.is_null() || unsafe { (*stream).fd < 0 || (*stream).fd >= 16 } {
         return -1;
     }
-    return unsafe { syscall3(LSEEK, (*stream).fd as isize, 0, SEEK_CUR as isize) } as i64;
+    return unsafe { syscall3(XUNIL_LSEEK, (*stream).fd as isize, 0, SEEK_CUR as isize) } as i64;
 }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn getdents64(path: *const i8, buf: *mut i8) -> i64 {
+    if path.is_null() {
+        return -1;
+    }
+
+    return unsafe { syscall2(XUNIL_GETDENTS64, path as isize, buf as isize) } as i64;
+}
+
+// TODO
 
 #[unsafe(no_mangle)]
 #[allow(unused_variables)]

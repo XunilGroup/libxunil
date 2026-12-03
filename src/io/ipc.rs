@@ -7,7 +7,9 @@ use alloc::{
 };
 use bitflags::bitflags;
 
-use crate::syscall::{IPC_CREATE, IPC_MANAGE, IPC_READ, IPC_WRITE, syscall2, syscall3};
+use crate::syscall::{
+    XUNIL_IPC_CREATE, XUNIL_IPC_MANAGE, XUNIL_IPC_READ, XUNIL_IPC_WRITE, syscall2, syscall3,
+};
 
 bitflags! {
     #[derive(Debug)]
@@ -24,7 +26,13 @@ pub extern "C" fn create_port(name_ptr: *const u8, default_permissions: u32) -> 
         return -1;
     }
 
-    return unsafe { syscall2(IPC_CREATE, name_ptr as isize, default_permissions as isize) };
+    return unsafe {
+        syscall2(
+            XUNIL_IPC_CREATE,
+            name_ptr as isize,
+            default_permissions as isize,
+        )
+    };
 }
 
 pub fn create_port_rust(name: String, default_permissions: Permissions) -> bool {
@@ -50,7 +58,7 @@ pub extern "C" fn read_port(name_ptr: *const u8, output_ptr: *mut u8, from: i64)
 
     return unsafe {
         syscall3(
-            IPC_READ,
+            XUNIL_IPC_READ,
             name_ptr as isize,
             output_ptr as isize,
             from as isize,
@@ -79,7 +87,7 @@ pub extern "C" fn write_port(name_ptr: *const u8, message: *const u8) -> isize {
         return -1;
     }
 
-    return unsafe { syscall2(IPC_WRITE, name_ptr as isize, message as isize) };
+    return unsafe { syscall2(XUNIL_IPC_WRITE, name_ptr as isize, message as isize) };
 }
 
 pub fn write_port_rust(name: String, message: String) -> bool {
@@ -110,7 +118,7 @@ pub extern "C" fn manage_port(name_ptr: *const u8, pid_to_set: u64, new_permissi
 
     return unsafe {
         syscall3(
-            IPC_MANAGE,
+            XUNIL_IPC_MANAGE,
             name_ptr as isize,
             pid_to_set as isize,
             new_permissions as isize,
