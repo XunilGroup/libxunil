@@ -44,15 +44,17 @@ pub const XUNIL_UNLINK: usize = 560 + 87;
 pub const XUNIL_GETDENTS64: usize = 560 + 217;
 pub const XUNIL_CLOCK_GETTIME: usize = 560 + 228;
 pub const XUNIL_EXIT_GROUP: usize = 560 + 231;
-pub const XUNIL_INPUT_READ: usize = 560 + 666;
-pub const XUNIL_SLEEP: usize = 560 + 909090; // zzz haha
-pub const XUNIL_IPC_CREATE: usize = 560 + 500;
-pub const XUNIL_IPC_READ: usize = 560 + 501;
-pub const XUNIL_IPC_WRITE: usize = 560 + 502;
-pub const XUNIL_IPC_MANAGE: usize = 560 + 503;
-pub const XUNIL_SHM_OPEN: usize = 560 + 600;
-pub const XUNIL_MAP_FRAMEBUFFER: usize = 560 + 5555;
-pub const XUNIL_FRAMEBUFFER_SWAP: usize = 560 + 6666;
+
+// XunilOS custom syscalls
+pub const XUNIL_INPUT_READ: usize = 666;
+pub const XUNIL_SLEEP: usize = 909090; // zzz haha
+pub const XUNIL_IPC_CREATE: usize = 560 + 220; // 220 = I(73) + P(80) + C(67)
+pub const XUNIL_IPC_READ: usize = 560 + 220 + 1; // 220 = I(73) + P(80) + C(67)
+pub const XUNIL_IPC_WRITE: usize = 560 + 220 + 2; // 220 = I(73) + P(80) + C(67)
+pub const XUNIL_IPC_MANAGE: usize = 560 + 220 + 3; // 220 = I(73) + P(80) + C(67)
+pub const XUNIL_SHM_OPEN: usize = 600;
+pub const XUNIL_MAP_FRAMEBUFFER: usize = 5555;
+pub const XUNIL_FRAMEBUFFER_SWAP: usize = 6666;
 
 #[inline(always)]
 pub unsafe fn syscall0(num: usize) -> isize {
