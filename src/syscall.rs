@@ -1,5 +1,3 @@
-#![allow(unused_variables, unused_unsafe, unused_mut)]
-
 // TODO: Linux-native syscalls
 pub const LINUX_READ: usize = 0;
 pub const LINUX_WRITE: usize = 1;
@@ -16,6 +14,7 @@ pub const LINUX_EXECVE: usize = 59;
 pub const LINUX_EXIT: usize = 60;
 pub const LINUX_WAIT4: usize = 61;
 pub const LINUX_KILL: usize = 62;
+pub const LINUX_GETCWD: usize = 79;
 pub const LINUX_CHDIR: usize = 80;
 pub const LINUX_MKDIR: usize = 83;
 pub const LINUX_UNLINK: usize = 87;
@@ -38,6 +37,7 @@ pub const XUNIL_EXECVE: usize = 560 + 59;
 pub const XUNIL_EXIT: usize = 560 + 60;
 pub const XUNIL_WAIT4: usize = 560 + 61;
 pub const XUNIL_KILL: usize = 560 + 62;
+pub const XUNIL_GETCWD: usize = 560 + 79;
 pub const XUNIL_CHDIR: usize = 560 + 80;
 pub const XUNIL_MKDIR: usize = 560 + 83;
 pub const XUNIL_UNLINK: usize = 560 + 87;

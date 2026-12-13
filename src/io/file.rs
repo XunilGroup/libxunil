@@ -1,8 +1,8 @@
 use core::ptr::null_mut;
 
 use crate::syscall::{
-    XUNIL_CLOSE, XUNIL_GETDENTS64, XUNIL_LSEEK, XUNIL_OPEN, XUNIL_READ, XUNIL_WRITE, syscall1,
-    syscall2, syscall3, syscall4,
+    XUNIL_CLOSE, XUNIL_GETCWD, XUNIL_GETDENTS64, XUNIL_LSEEK, XUNIL_OPEN, XUNIL_READ, XUNIL_WRITE,
+    syscall1, syscall2, syscall3, syscall4,
 };
 
 #[repr(C)]
@@ -149,6 +149,15 @@ pub extern "C" fn getdents64(path: *const i8, buf: *mut i8) -> i64 {
     }
 
     return unsafe { syscall2(XUNIL_GETDENTS64, path as isize, buf as isize) } as i64;
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn getcwd(buf: *mut i8) -> i64 {
+    if buf.is_null() {
+        return -1;
+    }
+
+    return unsafe { syscall1(XUNIL_GETCWD, buf as isize) } as i64;
 }
 
 // TODO
