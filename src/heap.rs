@@ -72,12 +72,19 @@ impl LinkedListAllocator {
             let mut alloc = match Self::alloc_from_region(region, size) {
                 Ok(a) => a,
                 Err(()) => {
-                    current = current.next.as_mut().unwrap();
-                    continue;
+                    if let Some(next) = current.next.as_mut() {
+                        current = next;
+                        continue;
+                    } else {
+                        return None;
+                    }
                 }
             };
 
-            let taken = current.next.take().unwrap();
+            let Some(taken) = current.next.take() else {
+                return None;
+            };
+
             let region_end = taken.end_addr();
 
             let old_next = unsafe {

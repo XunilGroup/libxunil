@@ -128,7 +128,7 @@ pub fn set_dirty() {
     write_port_rust(
         #[allow(static_mut_refs)]
         unsafe {
-            PRIV_IPC_NAME.as_ref().unwrap().clone()
+            PRIV_IPC_NAME.as_ref().unwrap_or(&String::new()).clone()
         },
         "set_dirty".to_string(),
     );
