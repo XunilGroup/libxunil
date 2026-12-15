@@ -1,5 +1,7 @@
 use core::ptr::null_mut;
 
+use bitflags::bitflags;
+
 use crate::syscall::{
     LINUX_CLOSE, LINUX_GETCWD, LINUX_GETDENTS64, LINUX_LSEEK, LINUX_OPEN, LINUX_READ, LINUX_WRITE,
     syscall1, syscall2, syscall3,
@@ -46,13 +48,27 @@ pub static mut stdin: *mut FILE = &raw mut STDIN_FILE;
 #[unsafe(no_mangle)]
 pub static mut stdout: *mut FILE = &raw mut STDOUT_FILE;
 
+bitflags! {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub struct OpenFlags: u32 {
+        const O_WRONLY   = 0x1;
+        const O_RDWR     = 0x2;
+        const O_CREAT    = 0x40;
+        const O_EXCL     = 0x80;
+        const O_TRUNC    = 0x200;
+        const O_APPEND   = 0x400;
+        const O_NONBLOCK = 0x800;
+        const O_CLOEXEC  = 0x80000;
+    }
+}
+
 #[unsafe(no_mangle)]
-pub extern "C" fn fopen(path: *const i8, mode: *const i8) -> *mut FILE {
-    if path.is_null() || mode.is_null() {
+pub extern "C" fn fopen(path: *const i8, flags: u32) -> *mut FILE {
+    if path.is_null() {
         return null_mut();
     }
 
-    let fd = unsafe { syscall2(LINUX_OPEN, path as isize, mode as isize) };
+    let fd = unsafe { syscall2(LINUX_OPEN, path as isize, flags as isize) };
     if fd < 0 {
         return null_mut();
     }
