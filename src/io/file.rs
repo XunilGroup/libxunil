@@ -90,7 +90,7 @@ pub extern "C" fn fread(ptr: *mut u8, size: usize, nmemb: usize, fp: *mut FILE) 
     }
 
     let total = size * nmemb;
-    let ret = unsafe { syscall3(LINUX_READ, (*fp).fd as isize, total as isize, ptr as isize) };
+    let ret = unsafe { syscall3(LINUX_READ, (*fp).fd as isize, ptr as isize, total as isize) };
 
     if ret < 0 { 0 } else { ret as usize }
 }
@@ -118,7 +118,7 @@ pub extern "C" fn fwrite(ptr: *mut u8, size: usize, count: usize, fp: *mut FILE)
     }
 
     let total = size * count;
-    let ret = unsafe { syscall3(LINUX_WRITE, (*fp).fd as isize, total as isize, ptr as isize) };
+    let ret = unsafe { syscall3(LINUX_WRITE, (*fp).fd as isize, ptr as isize, total as isize) };
 
     if ret < 0 { 0 } else { ret as usize }
 }
