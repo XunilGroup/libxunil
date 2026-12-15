@@ -12,7 +12,7 @@ use core::{
 use crate::{
     heap::init_heap,
     mem::{malloc, memcpy},
-    syscall::{LINUX_EXIT, LINUX_GETPID, LINUX_KILL, LINUX_WRITE, syscall0, syscall1, syscall3},
+    syscall::{LINUX_EXIT, LINUX_GETPID, LINUX_WRITE, XUNIL_KILL, syscall0, syscall1, syscall3},
 };
 
 pub mod graphics;
@@ -696,7 +696,7 @@ pub unsafe extern "C" fn sscanf(str: *mut u8, fmt: *const u8, args: ...) -> i32 
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kill(pid: isize) -> isize {
-    unsafe { syscall1(LINUX_KILL, pid) }
+    unsafe { syscall1(XUNIL_KILL, pid) }
 }
 
 #[unsafe(no_mangle)]

@@ -24,6 +24,7 @@ pub const LINUX_CLOCK_GETTIME: usize = 228;
 // XunilOS-native syscalls (560 offset = 120 (x) + 117 (u) + 110 (n) + 105 (i) + 106 (l))
 pub const XUNIL_BRK: usize = 560 + 12;
 pub const XUNIL_EXECVE: usize = 560 + 59;
+pub const XUNIL_KILL: usize = 560 + 62;
 pub const XUNIL_CLOCK_GETTIME: usize = 560 + 228;
 
 // XunilOS custom syscalls

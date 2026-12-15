@@ -157,12 +157,12 @@ pub extern "C" fn getdents64(path: *const i8, buf: *mut i8) -> i64 {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn getcwd(buf: *mut i8) -> i64 {
-    if buf.is_null() {
+pub extern "C" fn getcwd(buf: *mut i8, size: usize) -> i64 {
+    if buf.is_null() || size == 0 {
         return -1;
     }
 
-    return unsafe { syscall1(LINUX_GETCWD, buf as isize) } as i64;
+    return unsafe { syscall2(LINUX_GETCWD, buf as isize, size as isize) } as i64;
 }
 
 // TODO
