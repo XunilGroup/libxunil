@@ -1,8 +1,8 @@
 use core::ptr::null_mut;
 
 use crate::syscall::{
-    XUNIL_CLOSE, XUNIL_GETCWD, XUNIL_GETDENTS64, XUNIL_LSEEK, XUNIL_OPEN, XUNIL_READ, XUNIL_WRITE,
-    syscall1, syscall2, syscall3, syscall4,
+    LINUX_CLOSE, LINUX_GETCWD, LINUX_GETDENTS64, LINUX_LSEEK, LINUX_OPEN, LINUX_READ, LINUX_WRITE,
+    syscall1, syscall2, syscall3,
 };
 
 #[repr(C)]
@@ -52,7 +52,7 @@ pub extern "C" fn fopen(path: *const i8, mode: *const i8) -> *mut FILE {
         return null_mut();
     }
 
-    let fd = unsafe { syscall2(XUNIL_OPEN, path as isize, mode as isize) };
+    let fd = unsafe { syscall2(LINUX_OPEN, path as isize, mode as isize) };
     if fd < 0 {
         return null_mut();
     }
@@ -70,7 +70,7 @@ pub extern "C" fn fclose(file_ptr: *mut FILE) -> i32 {
         return -1;
     }
 
-    return unsafe { syscall1(XUNIL_CLOSE, (*file_ptr).fd as isize) } as i32;
+    return unsafe { syscall1(LINUX_CLOSE, (*file_ptr).fd as isize) } as i32;
 }
 
 #[unsafe(no_mangle)]
@@ -89,15 +89,8 @@ pub extern "C" fn fread(ptr: *mut u8, size: usize, nmemb: usize, fp: *mut FILE) 
         return 0;
     }
 
-    let ret = unsafe {
-        syscall4(
-            XUNIL_READ,
-            ptr as isize,
-            size as isize,
-            nmemb as isize,
-            (*fp).fd as isize,
-        )
-    };
+    let total = size * nmemb;
+    let ret = unsafe { syscall3(LINUX_READ, (*fp).fd as isize, total as isize, ptr as isize) };
 
     if ret < 0 { 0 } else { ret as usize }
 }
@@ -110,7 +103,7 @@ pub extern "C" fn fseek(stream: *mut FILE, offset: i64, whence: i32) -> i32 {
 
     return unsafe {
         syscall3(
-            XUNIL_LSEEK,
+            LINUX_LSEEK,
             (*stream).fd as isize,
             offset as isize,
             whence as isize,
@@ -123,15 +116,11 @@ pub extern "C" fn fwrite(ptr: *mut u8, size: usize, count: usize, fp: *mut FILE)
     if ptr.is_null() || fp.is_null() || !fd_ok(unsafe { (*fp).fd }) {
         return 0;
     }
-    return unsafe {
-        syscall4(
-            XUNIL_WRITE,
-            ptr as isize,
-            size as isize,
-            count as isize,
-            (*fp).fd as isize,
-        )
-    } as usize;
+
+    let total = size * count;
+    let ret = unsafe { syscall3(LINUX_WRITE, (*fp).fd as isize, total as isize, ptr as isize) };
+
+    if ret < 0 { 0 } else { ret as usize }
 }
 
 #[unsafe(no_mangle)]
@@ -139,7 +128,7 @@ pub extern "C" fn ftell(stream: *mut FILE) -> i64 {
     if stream.is_null() || unsafe { (*stream).fd < 0 || (*stream).fd >= 16 } {
         return -1;
     }
-    return unsafe { syscall3(XUNIL_LSEEK, (*stream).fd as isize, 0, SEEK_CUR as isize) } as i64;
+    return unsafe { syscall3(LINUX_LSEEK, (*stream).fd as isize, 0, SEEK_CUR as isize) } as i64;
 }
 
 #[unsafe(no_mangle)]
@@ -148,7 +137,7 @@ pub extern "C" fn getdents64(path: *const i8, buf: *mut i8) -> i64 {
         return -1;
     }
 
-    return unsafe { syscall2(XUNIL_GETDENTS64, path as isize, buf as isize) } as i64;
+    return unsafe { syscall2(LINUX_GETDENTS64, path as isize, buf as isize) } as i64;
 }
 
 #[unsafe(no_mangle)]
@@ -157,7 +146,7 @@ pub extern "C" fn getcwd(buf: *mut i8) -> i64 {
         return -1;
     }
 
-    return unsafe { syscall1(XUNIL_GETCWD, buf as isize) } as i64;
+    return unsafe { syscall1(LINUX_GETCWD, buf as isize) } as i64;
 }
 
 // TODO

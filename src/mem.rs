@@ -107,7 +107,7 @@ pub extern "C" fn malloc(size: u64) -> *mut u8 {
     }
 
     let raw_start = sbrk(over as i64);
-    if raw_start == -1 {
+    if raw_start < 0 {
         return null_mut();
     }
 

@@ -1,4 +1,4 @@
-// TODO: Linux-native syscalls
+// Linux-native syscalls
 pub const LINUX_READ: usize = 0;
 pub const LINUX_WRITE: usize = 1;
 pub const LINUX_OPEN: usize = 2;
@@ -22,28 +22,9 @@ pub const LINUX_GETDENTS64: usize = 217;
 pub const LINUX_CLOCK_GETTIME: usize = 228;
 
 // XunilOS-native syscalls (560 offset = 120 (x) + 117 (u) + 110 (n) + 105 (i) + 106 (l))
-pub const XUNIL_READ: usize = 560 + 0;
-pub const XUNIL_WRITE: usize = 560 + 1;
-pub const XUNIL_OPEN: usize = 560 + 2;
-pub const XUNIL_CLOSE: usize = 560 + 3;
-pub const XUNIL_STAT: usize = 560 + 4;
-pub const XUNIL_LSEEK: usize = 560 + 8;
-pub const XUNIL_MMAP: usize = 560 + 9;
-pub const XUNIL_MUNMAP: usize = 560 + 11;
 pub const XUNIL_BRK: usize = 560 + 12;
-pub const XUNIL_GETPID: usize = 560 + 39;
-pub const XUNIL_FORK: usize = 560 + 57;
 pub const XUNIL_EXECVE: usize = 560 + 59;
-pub const XUNIL_EXIT: usize = 560 + 60;
-pub const XUNIL_WAIT4: usize = 560 + 61;
-pub const XUNIL_KILL: usize = 560 + 62;
-pub const XUNIL_GETCWD: usize = 560 + 79;
-pub const XUNIL_CHDIR: usize = 560 + 80;
-pub const XUNIL_MKDIR: usize = 560 + 83;
-pub const XUNIL_UNLINK: usize = 560 + 87;
-pub const XUNIL_GETDENTS64: usize = 560 + 217;
 pub const XUNIL_CLOCK_GETTIME: usize = 560 + 228;
-pub const XUNIL_EXIT_GROUP: usize = 560 + 231;
 
 // XunilOS custom syscalls
 pub const XUNIL_INPUT_READ: usize = 666;
