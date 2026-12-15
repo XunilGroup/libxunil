@@ -20,12 +20,12 @@ pub unsafe extern "C" fn sleep_ms(ms: i32) -> i32 {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn gettimeofday(tv: *mut Timeval, _tz: *const Timezone) -> i32 {
-    if !tv.is_null() {
+    if tv.is_null() {
         return -1;
     }
 
     unsafe {
-        syscall2(XUNIL_CLOCK_GETTIME, 0, tv as isize) as u64;
+        syscall2(XUNIL_CLOCK_GETTIME, 0, tv as isize);
     }
 
     0
