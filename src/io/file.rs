@@ -148,12 +148,8 @@ pub extern "C" fn ftell(stream: *mut FILE) -> i64 {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn getdents64(path: *const i8, buf: *mut i8) -> i64 {
-    if path.is_null() {
-        return -1;
-    }
-
-    return unsafe { syscall2(LINUX_GETDENTS64, path as isize, buf as isize) } as i64;
+pub extern "C" fn getdents64(fd: i64, buf: *mut i8, size: u64) -> i64 {
+    return unsafe { syscall3(LINUX_GETDENTS64, fd as isize, buf as isize, size as isize) } as i64;
 }
 
 #[unsafe(no_mangle)]
