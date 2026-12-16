@@ -20,10 +20,55 @@ impl FILE {
 }
 
 #[repr(C)]
-#[derive(Debug)]
-pub struct DirEntry {
-    pub name_len: u8,
-    pub name: [u8; 255],
+#[derive(Debug, Clone, Copy)]
+pub struct DirEnt {
+    pub d_ino: u64,
+    pub d_off: i64,
+    pub d_reclen: u16,
+    pub d_type: u8,
+}
+
+pub struct DirEntIter<'a> {
+    buf: &'a [u8],
+    offset: usize,
+}
+
+impl<'a> Iterator for DirEntIter<'a> {
+    type Item = (DirEnt, &'a str);
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let header = core::mem::size_of::<DirEnt>();
+        if self.offset + header > self.buf.len() {
+            return None;
+        }
+
+        let mut dirent = unsafe { core::mem::zeroed::<DirEnt>() };
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                self.buf.as_ptr().add(self.offset),
+                &mut dirent as *mut DirEnt as *mut u8,
+                header,
+            );
+        }
+
+        let reclen = dirent.d_reclen as usize;
+        if reclen < header + 1 || self.offset + reclen > self.buf.len() {
+            self.offset = self.buf.len();
+            return None;
+        }
+
+        let name_bytes = &self.buf[self.offset + header..self.offset + reclen - 1];
+        self.offset += reclen;
+
+        Some((
+            dirent,
+            core::str::from_utf8(name_bytes).unwrap_or("ERROR"),
+        ))
+    }
+}
+
+pub fn iter_dirents(buf: &[u8]) -> DirEntIter<'_> {
+    DirEntIter { buf, offset: 0 }
 }
 
 pub type Fd = i64;
