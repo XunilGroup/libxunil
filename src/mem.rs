@@ -2,12 +2,26 @@ use core::{ffi::c_int, mem, ptr::null_mut};
 
 use crate::{
     heap::{ALLOCATOR, LinkedNode},
-    syscall::{LINUX_SBRK, syscall1},
+    syscall::{LINUX_BRK, syscall1},
     util::align_up,
 };
 
+pub static mut CURRENT_BRK_ADDR: u64 = 0;
+
 pub fn sbrk(increment: i64) -> isize {
-    unsafe { syscall1(LINUX_SBRK, increment as isize) as isize }
+    unsafe {
+        if CURRENT_BRK_ADDR == 0 {
+            let ret = syscall1(LINUX_BRK, 0) as isize;
+
+            if ret < 0 {
+                return ret;
+            }
+
+            CURRENT_BRK_ADDR = ret as u64;
+        }
+
+        syscall1(LINUX_BRK, CURRENT_BRK_ADDR as isize + increment as isize) as isize
+    }
 }
 
 const MAX_SIZE: u64 = 18446744073709551615;
