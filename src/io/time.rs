@@ -1,4 +1,4 @@
-use crate::syscall::{XUNIL_CLOCK_GETTIME, XUNIL_SLEEP, syscall1, syscall2};
+use crate::syscall::{LINUX_CLOCK_GETTIME, XUNIL_SLEEP, syscall1, syscall2};
 
 #[repr(C)]
 pub struct Timeval {
@@ -25,7 +25,7 @@ pub unsafe extern "C" fn gettimeofday(tv: *mut Timeval, _tz: *const Timezone) ->
     }
 
     unsafe {
-        syscall2(XUNIL_CLOCK_GETTIME, 0, tv as isize);
+        syscall2(LINUX_CLOCK_GETTIME, 0, tv as isize);
     }
 
     0

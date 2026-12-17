@@ -7,7 +7,9 @@ pub const LINUX_STAT: usize = 4;
 pub const LINUX_LSEEK: usize = 8;
 pub const LINUX_MMAP: usize = 9;
 pub const LINUX_MUNMAP: usize = 11;
-pub const LINUX_BRK: usize = 12;
+pub const LINUX_SBRK: usize = 12;
+pub const LINUX_BRK: usize = 13;
+pub const LINUX_WRITEV: usize = 20;
 pub const LINUX_GETPID: usize = 39;
 pub const LINUX_FORK: usize = 57;
 pub const LINUX_EXECVE: usize = 59;
@@ -20,12 +22,12 @@ pub const LINUX_MKDIR: usize = 83;
 pub const LINUX_UNLINK: usize = 87;
 pub const LINUX_GETDENTS64: usize = 217;
 pub const LINUX_CLOCK_GETTIME: usize = 228;
+pub const LINUX_EXIT_GROUP: usize = 231;
+pub const LINUX_OPENAT: usize = 295;
 
 // XunilOS-native syscalls (560 offset = 120 (x) + 117 (u) + 110 (n) + 105 (i) + 106 (l))
-pub const XUNIL_BRK: usize = 560 + 12;
 pub const XUNIL_EXECVE: usize = 560 + 59;
 pub const XUNIL_KILL: usize = 560 + 62;
-pub const XUNIL_CLOCK_GETTIME: usize = 560 + 228;
 
 // XunilOS custom syscalls
 pub const XUNIL_INPUT_READ: usize = 666;

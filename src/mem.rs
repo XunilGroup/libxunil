@@ -2,12 +2,12 @@ use core::{ffi::c_int, mem, ptr::null_mut};
 
 use crate::{
     heap::{ALLOCATOR, LinkedNode},
-    syscall::{XUNIL_BRK, syscall1},
+    syscall::{LINUX_SBRK, syscall1},
     util::align_up,
 };
 
 pub fn sbrk(increment: i64) -> isize {
-    unsafe { syscall1(XUNIL_BRK, increment as isize) as isize }
+    unsafe { syscall1(LINUX_SBRK, increment as isize) as isize }
 }
 
 const MAX_SIZE: u64 = 18446744073709551615;
