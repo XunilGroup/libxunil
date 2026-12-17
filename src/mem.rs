@@ -10,17 +10,19 @@ pub static mut CURRENT_BRK_ADDR: u64 = 0;
 
 pub fn sbrk(increment: i64) -> isize {
     unsafe {
-        if CURRENT_BRK_ADDR == 0 {
-            let ret = syscall1(LINUX_BRK, 0) as isize;
+        let old = if CURRENT_BRK_ADDR == 0 {
+            syscall1(LINUX_BRK, 0) as u64
+        } else {
+            CURRENT_BRK_ADDR
+        };
 
-            if ret < 0 {
-                return ret;
-            }
-
-            CURRENT_BRK_ADDR = ret as u64;
+        let new = old.wrapping_add_signed(increment);
+        if syscall1(LINUX_BRK, new as isize) != new as isize {
+            return -1;
         }
 
-        syscall1(LINUX_BRK, CURRENT_BRK_ADDR as isize + increment as isize) as isize
+        CURRENT_BRK_ADDR = new;
+        old as isize
     }
 }
 
